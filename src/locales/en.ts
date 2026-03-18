@@ -47,11 +47,41 @@ export default {
     backToCodeLogin: 'Back to Code Login',
   },
 
+  // Register Page
+  register: {
+    subtitle: 'Create Your New Account',
+    step1: 'Verify Identity',
+    step2: 'Set Information',
+    verify: 'Verify & Continue',
+    nickname: 'Nickname',
+    nicknamePlaceholder: 'Enter nickname',
+    password: 'Set Password',
+    passwordPlaceholder: 'Enter password',
+    confirmPassword: 'Confirm Password',
+    confirmPasswordPlaceholder: 'Enter password again',
+    passwordRule: 'Password must be 6-18 letters or numbers',
+    submit: 'Complete Registration',
+    back: 'Back',
+    backToVerify: 'Back to Verification',
+    hasAccount: 'Already have an account?',
+    toLogin: 'Login',
+    nicknameRequired: 'Please enter nickname',
+    passwordFormatError: 'Password must be 6-18 letters or numbers',
+    passwordNotMatch: 'Passwords do not match',
+    orRegister: 'Or register with',
+    wechatRegister: 'WeChat Register',
+    qqRegister: 'QQ Register',
+    qrCodeTip: 'Scan QR code with App to register',
+    phoneRegister: 'Phone Register',
+    emailRegister: 'Email Register',
+  },
+
   // 404 Page
   notfound: {
     title: 'Page Lost',
     subtitle: 'Page Not Found',
-    description: 'Sorry, the page you are looking for does not exist or has been removed. Please check the URL or return to the home page.',
+    description:
+      'Sorry, the page you are looking for does not exist or has been removed. Please check the URL or return to the home page.',
     backHome: 'Back to Home',
     goBack: 'Go Back',
     needHelp: 'Need help?',

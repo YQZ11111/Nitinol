@@ -6,10 +6,16 @@ import { useI18n } from '@/composables/useI18n'
 const router = useRouter()
 const { t, isZh } = useI18n()
 
-// 登录方式：'phone' | 'email' | 'wechat' | 'qq' | 'password'
+// 当前模式：'login' | 'register'
+const mode = ref<'login' | 'register'>('login')
+
+// 登录/注册方式：'phone' | 'email' | 'wechat' | 'qq' | 'password'
 const loginMethod = ref<'phone' | 'email' | 'wechat' | 'qq' | 'password'>(
   'phone',
 )
+
+// 注册步骤：1-验证身份, 2-设置信息
+const registerStep = ref(1)
 
 // 表单数据
 const phone = ref('')
@@ -17,12 +23,23 @@ const email = ref('')
 const verificationCode = ref('')
 const password = ref('')
 
+// 注册表单数据
+const nickname = ref('')
+const confirmPassword = ref('')
+const registerPassword = ref('')
+
 // 是否显示密码
 const showPassword = ref(false)
+const showRegisterPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 // 验证码倒计时
 const countdown = ref(0)
 const isSendingCode = computed(() => countdown.value > 0)
+
+// 密码验证错误信息
+const passwordError = ref('')
+const confirmPasswordError = ref('')
 
 // 发送验证码
 const sendVerificationCode = () => {
@@ -42,6 +59,35 @@ const sendVerificationCode = () => {
   }, 1000)
 }
 
+// 验证密码格式（6-18位字母或数字）
+const validatePassword = (pwd: string): boolean => {
+  const regex = /^[a-zA-Z0-9]{6,18}$/
+  return regex.test(pwd)
+}
+
+// 验证注册表单
+const validateRegisterForm = (): boolean => {
+  passwordError.value = ''
+  confirmPasswordError.value = ''
+
+  if (!nickname.value.trim()) {
+    passwordError.value = t('login.nicknameRequired')
+    return false
+  }
+
+  if (!validatePassword(registerPassword.value)) {
+    passwordError.value = t('login.passwordFormatError')
+    return false
+  }
+
+  if (registerPassword.value !== confirmPassword.value) {
+    confirmPasswordError.value = t('login.passwordNotMatch')
+    return false
+  }
+
+  return true
+}
+
 // 登录
 const handleLogin = () => {
   console.log('登录中...')
@@ -49,6 +95,58 @@ const handleLogin = () => {
   setTimeout(() => {
     router.push('/')
   }, 1000)
+}
+
+// 注册 - 第一步：验证身份
+const handleRegisterVerify = () => {
+  console.log('验证身份...')
+  // 模拟验证成功，进入第二步
+  registerStep.value = 2
+}
+
+// 注册 - 第二步：设置信息
+const handleRegisterSubmit = () => {
+  if (!validateRegisterForm()) return
+
+  console.log('注册中...', { nickname: nickname.value })
+  // 模拟注册成功
+  setTimeout(() => {
+    // 重置并跳转到登录
+    resetRegister()
+    mode.value = 'login'
+    loginMethod.value = 'phone'
+  }, 1000)
+}
+
+// 重置注册状态
+const resetRegister = () => {
+  registerStep.value = 1
+  nickname.value = ''
+  registerPassword.value = ''
+  confirmPassword.value = ''
+  passwordError.value = ''
+  confirmPasswordError.value = ''
+  phone.value = ''
+  email.value = ''
+  verificationCode.value = ''
+}
+
+// 切换到注册模式
+const switchToRegister = () => {
+  mode.value = 'register'
+  registerStep.value = 1
+  loginMethod.value = 'phone'
+  // 清空之前的输入
+  phone.value = ''
+  email.value = ''
+  verificationCode.value = ''
+}
+
+// 切换到登录模式
+const switchToLogin = () => {
+  mode.value = 'login'
+  resetRegister()
+  loginMethod.value = 'phone'
 }
 
 // 切换到密码登录
@@ -61,16 +159,27 @@ const switchToVerification = () => {
   loginMethod.value = 'phone'
 }
 
-// 微信登录
+// 微信登录/注册
 const wechatLogin = () => {
   loginMethod.value = 'wechat'
-  console.log('微信登录')
+  console.log(mode.value === 'register' ? '微信注册' : '微信登录')
 }
 
-// QQ登录
+// QQ登录/注册
 const qqLogin = () => {
   loginMethod.value = 'qq'
-  console.log('QQ登录')
+  console.log(mode.value === 'register' ? 'QQ注册' : 'QQ登录')
+}
+
+// 微信/QQ扫码验证成功（模拟）
+const handleThirdPartyVerify = () => {
+  if (mode.value === 'register') {
+    // 注册模式下，验证成功后进入第二步
+    registerStep.value = 2
+  } else {
+    // 登录模式下，直接登录
+    handleLogin()
+  }
 }
 
 // 返回首页
@@ -116,13 +225,37 @@ const goHome = () => {
             {{ isZh ? t('app.name') : t('app.nameEn') }}
           </h1>
           <p class="font-chinese text-xs text-[var(--color-text-200)]">
-            {{ t('login.title') }}，{{ t('login.subtitle') }}
+            {{ mode === 'register' ? t('register.subtitle') : t('login.title') + '，' + t('login.subtitle') }}
           </p>
         </div>
 
-        <!-- 登录方式切换 -->
+        <!-- 注册步骤指示器 -->
+        <div v-if="mode === 'register'" class="mb-4 flex items-center justify-center gap-2">
+          <div class="flex items-center">
+            <div class="flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium"
+              :class="registerStep >= 1 ? 'bg-[var(--color-primary-100)] text-white' : 'bg-black/10 text-[var(--color-text-200)] dark:bg-white/10'">
+              1
+            </div>
+            <span class="ml-1 text-xs" :class="registerStep >= 1 ? 'text-[var(--color-primary-100)]' : 'text-[var(--color-text-200)]'">
+              {{ t('register.step1') }}
+            </span>
+          </div>
+          <div class="w-6 border-t border-[var(--color-text-200)]/30"></div>
+          <div class="flex items-center">
+            <div class="flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium"
+              :class="registerStep >= 2 ? 'bg-[var(--color-primary-100)] text-white' : 'bg-black/10 text-[var(--color-text-200)] dark:bg-white/10'">
+              2
+            </div>
+            <span class="ml-1 text-xs" :class="registerStep >= 2 ? 'text-[var(--color-primary-100)]' : 'text-[var(--color-text-200)]'">
+              {{ t('register.step2') }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 登录/注册方式切换 -->
         <div
-          class="mb-3 flex justify-center gap-1.5 rounded-lg bg-black/5 p-0.5 dark:bg-white/5"
+          v-if="mode === 'login' || registerStep === 1"
+          class="mb-3 flex justify-center gap-1.5 rounded-lg"
         >
           <button
             @click="loginMethod = 'phone'"
@@ -133,7 +266,7 @@ const goHome = () => {
                 : 'text-[var(--color-text-200)]'
             "
           >
-            {{ t('login.phoneLogin') }}
+            {{ mode === 'register' ? t('register.phoneRegister') : t('login.phoneLogin') }}
           </button>
           <button
             @click="loginMethod = 'email'"
@@ -144,18 +277,117 @@ const goHome = () => {
                 : 'text-[var(--color-text-200)]'
             "
           >
-            {{ t('login.emailLogin') }}
+            {{ mode === 'register' ? t('register.emailRegister') : t('login.emailLogin') }}
           </button>
         </div>
 
-        <!-- 登录表单 - 在非第三方登录时显示 -->
-        <form v-if="loginMethod !== 'wechat' && loginMethod !== 'qq'" @submit.prevent="handleLogin" class="space-y-4">
+        <!-- 注册第二步：设置昵称和密码 -->
+        <form v-if="mode === 'register' && registerStep === 2" @submit.prevent="handleRegisterSubmit" class="space-y-3">
+          <!-- 昵称输入 -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-[var(--color-text-100)]">
+              {{ t('register.nickname') }}
+            </label>
+            <input
+              v-model="nickname"
+              type="text"
+              :placeholder="t('register.nicknamePlaceholder')"
+              class="w-full rounded-lg border border-white/20 px-3 py-2 text-sm text-[var(--color-text-100)] placeholder-[var(--color-text-200)]/50 transition-all duration-200 focus:border-[var(--color-primary-100)] focus:ring-1 focus:ring-[var(--color-primary-100)]/50 focus:outline-none dark:border-white/10"
+              style="background-color: color-mix(in oklab, var(--color-black) 3%, transparent)"
+            />
+          </div>
+
+          <!-- 密码输入 -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-[var(--color-text-100)]">
+              {{ t('register.password') }}
+            </label>
+            <div class="relative">
+              <input
+                v-model="registerPassword"
+                :type="showRegisterPassword ? 'text' : 'password'"
+                :placeholder="t('register.passwordPlaceholder')"
+                class="w-full rounded-lg border border-white/20 px-3 py-2 pr-10 text-sm text-[var(--color-text-100)] placeholder-[var(--color-text-200)]/50 transition-all duration-200 focus:border-[var(--color-primary-100)] focus:ring-1 focus:ring-[var(--color-primary-100)]/50 focus:outline-none dark:border-white/10"
+                style="background-color: color-mix(in oklab, var(--color-black) 3%, transparent)"
+              />
+              <button
+                type="button"
+                @click="showRegisterPassword = !showRegisterPassword"
+                class="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--color-text-200)] transition-colors hover:text-[var(--color-text-100)]"
+              >
+                <svg v-if="showRegisterPassword" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+            <p v-if="passwordError" class="text-xs text-[var(--color-primary-100)]">{{ passwordError }}</p>
+          </div>
+
+          <!-- 确认密码输入 -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-[var(--color-text-100)]">
+              {{ t('register.confirmPassword') }}
+            </label>
+            <div class="relative">
+              <input
+                v-model="confirmPassword"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                :placeholder="t('register.confirmPasswordPlaceholder')"
+                class="w-full rounded-lg border border-white/20 px-3 py-2 pr-10 text-sm text-[var(--color-text-100)] placeholder-[var(--color-text-200)]/50 transition-all duration-200 focus:border-[var(--color-primary-100)] focus:ring-1 focus:ring-[var(--color-primary-100)]/50 focus:outline-none dark:border-white/10"
+                style="background-color: color-mix(in oklab, var(--color-black) 3%, transparent)"
+              />
+              <button
+                type="button"
+                @click="showConfirmPassword = !showConfirmPassword"
+                class="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--color-text-200)] transition-colors hover:text-[var(--color-text-100)]"
+              >
+                <svg v-if="showConfirmPassword" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+            <p v-if="confirmPasswordError" class="text-xs text-[var(--color-primary-100)]">{{ confirmPasswordError }}</p>
+          </div>
+
+          <!-- 密码规则提示 -->
+          <p class="text-xs text-[var(--color-text-200)]">
+            {{ t('register.passwordRule') }}
+          </p>
+
+          <!-- 注册按钮 -->
+          <button
+            type="submit"
+            class="w-full transform rounded-lg bg-[var(--color-primary-100)] py-2.5 text-sm font-semibold text-white shadow-[var(--color-primary-100)]/30 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-primary-200)] hover:shadow-[var(--color-primary-100)]/40 hover:shadow-lg"
+          >
+            {{ t('register.submit') }}
+          </button>
+
+          <!-- 返回上一步 -->
+          <button
+            type="button"
+            @click="registerStep = 1"
+            class="w-full text-xs text-[var(--color-text-200)] transition-colors hover:text-[var(--color-primary-100)]"
+          >
+            {{ t('register.back') }}
+          </button>
+        </form>
+
+        <!-- 注册第一步/登录表单 - 在非第三方登录时显示 -->
+        <form v-else-if="loginMethod !== 'wechat' && loginMethod !== 'qq'" @submit.prevent="mode === 'register' ? handleRegisterVerify() : handleLogin()" class="space-y-4">
           <!-- 手机号输入 -->
           <div v-if="loginMethod === 'phone'" class="space-y-1.5">
             <label
               class="block text-xs font-medium text-[var(--color-text-100)]"
             >
-              {{ t('login.phoneLogin') }}
+              {{ mode === 'register' ? t('register.phoneRegister') : t('login.phoneLogin') }}
             </label>
             <div class="relative">
               <span
@@ -177,7 +409,7 @@ const goHome = () => {
             <label
               class="block text-xs font-medium text-[var(--color-text-100)]"
             >
-              {{ t('login.emailLogin') }}
+              {{ mode === 'register' ? t('register.emailRegister') : t('login.emailLogin') }}
             </label>
             <input
               v-model="email"
@@ -300,21 +532,23 @@ const goHome = () => {
             </div>
           </div>
 
-          <!-- 登录按钮 -->
+          <!-- 登录/注册验证按钮 -->
           <button
             type="submit"
             class="w-full transform rounded-lg bg-[var(--color-primary-100)] py-2.5 text-sm font-semibold text-white shadow-[var(--color-primary-100)]/30 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-primary-200)] hover:shadow-[var(--color-primary-100)]/40 hover:shadow-lg"
           >
             {{
-              loginMethod === 'password'
-                ? t('login.passwordLogin')
-                : t('login.codeLogin')
+              mode === 'register'
+                ? t('register.verify')
+                : loginMethod === 'password'
+                  ? t('login.passwordLogin')
+                  : t('login.codeLogin')
             }}
           </button>
         </form>
 
-        <!-- 其他登录方式 - 仅在非第三方登录时显示 -->
-        <div v-if="loginMethod !== 'wechat' && loginMethod !== 'qq'" class="mt-6">
+        <!-- 其他登录/注册方式 - 在非第三方登录时显示 -->
+        <div v-if="(mode === 'login' || (mode === 'register' && registerStep === 1)) && loginMethod !== 'wechat' && loginMethod !== 'qq'" class="mt-6">
           <div class="relative">
             <div class="absolute inset-0 flex items-center">
               <div
@@ -323,7 +557,7 @@ const goHome = () => {
             </div>
             <div class="relative flex justify-center text-xs">
               <span class="bg-transparent px-3 text-[var(--color-text-200)]">{{
-                t('login.or')
+                mode === 'register' ? t('register.orRegister') : t('login.or')
               }}</span>
             </div>
           </div>
@@ -333,7 +567,7 @@ const goHome = () => {
             <button
               @click="wechatLogin"
               class="flex h-9 w-9 items-center justify-center rounded-full bg-[#09BB07]/10 text-[#09BB07] transition-all duration-200 hover:scale-110 hover:bg-[#09BB07]/20"
-              :title="t('login.wechatLogin')"
+              :title="mode === 'register' ? t('register.wechatRegister') : t('login.wechatLogin')"
             >
               <svg class="h-5 w-5" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="11368">
                 <path d="M683.058 364.695c11 0 22 1.016 32.943 1.976C686.564 230.064 538.896 128 370.681 128c-188.104 0.66-342.237 127.793-342.237 289.226 0 93.068 51.379 169.827 136.725 229.256L130.72 748.43l119.796-59.368c42.918 8.395 77.37 16.79 119.742 16.79 11 0 21.46-0.48 31.914-1.442a259.168 259.168 0 0 1-10.455-71.358c0.485-148.002 128.744-268.297 291.403-268.297l-0.06-0.06z m-184.113-91.992c25.99 0 42.913 16.79 42.913 42.575 0 25.188-16.923 42.579-42.913 42.579-25.45 0-51.38-16.85-51.38-42.58 0-25.784 25.93-42.574 51.38-42.574z m-239.544 85.154c-25.384 0-51.374-16.85-51.374-42.58 0-25.784 25.99-42.574 51.374-42.574 25.45 0 42.918 16.79 42.918 42.575 0 25.188-16.924 42.579-42.918 42.579z m736.155 271.655c0-135.647-136.725-246.527-290.983-246.527-162.655 0-290.918 110.88-290.918 246.527 0 136.128 128.263 246.587 290.918 246.587 33.972 0 68.423-8.395 102.818-16.85l93.809 50.973-25.93-84.677c68.907-51.93 120.286-119.815 120.286-196.033z m-385.275-42.58c-16.923 0-34.452-16.79-34.452-34.179 0-16.79 17.529-34.18 34.452-34.18 25.99 0 42.918 16.85 42.918 34.18 0 17.39-16.928 34.18-42.918 34.18z m188.165 0c-16.984 0-33.972-16.79-33.972-34.179 0-16.79 16.927-34.18 33.972-34.18 25.93 0 42.913 16.85 42.913 34.18 0 17.39-16.983 34.18-42.913 34.18z" fill="#09BB07" p-id="11369"></path>
@@ -344,7 +578,7 @@ const goHome = () => {
             <button
               @click="qqLogin"
               class="flex h-9 w-9 items-center justify-center rounded-full bg-[#FAAD08]/10 text-[#FAAD08] transition-all duration-200 hover:scale-110 hover:bg-[#FAAD08]/20"
-              :title="t('login.qqLogin')"
+              :title="mode === 'register' ? t('register.qqRegister') : t('login.qqLogin')"
             >
               <svg class="h-5 w-5" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="26013">
                 <path d="M511.09761 957.257c-80.159 0-153.737-25.019-201.11-62.386-24.057 6.702-54.831 17.489-74.252 30.864-16.617 11.439-14.546 23.106-11.55 27.816 13.15 20.689 225.583 13.211 286.912 6.767v-3.061z" fill="#FAAD08" p-id="26014"></path>
@@ -362,8 +596,8 @@ const goHome = () => {
           </div>
         </div>
 
-        <!-- 密码登录选项和注册链接 - 仅在非第三方登录时显示 -->
-        <div v-if="loginMethod !== 'wechat' && loginMethod !== 'qq'" class="mt-4 flex items-center justify-center gap-3 text-xs">
+        <!-- 密码登录选项和注册链接 - 仅在登录模式且非第三方登录时显示 -->
+        <div v-if="mode === 'login' && loginMethod !== 'wechat' && loginMethod !== 'qq'" class="mt-4 flex items-center justify-center gap-3 text-xs">
           <button
             v-if="loginMethod !== 'password'"
             @click="switchToPassword"
@@ -382,9 +616,23 @@ const goHome = () => {
           <span class="text-[var(--color-text-200)]">
             {{ t('login.noAccount') }}
             <button
+              @click="switchToRegister"
               class="font-medium text-[var(--color-primary-100)] transition-colors hover:text-[var(--color-primary-200)]"
             >
               {{ t('login.register') }}
+            </button>
+          </span>
+        </div>
+
+        <!-- 注册模式下的返回登录链接 -->
+        <div v-if="mode === 'register' && loginMethod !== 'wechat' && loginMethod !== 'qq'" class="mt-4 flex items-center justify-center gap-3 text-xs">
+          <span class="text-[var(--color-text-200)]">
+            {{ t('register.hasAccount') }}
+            <button
+              @click="switchToLogin"
+              class="font-medium text-[var(--color-primary-100)] transition-colors hover:text-[var(--color-primary-200)]"
+            >
+              {{ t('register.toLogin') }}
             </button>
           </span>
         </div>
@@ -398,7 +646,7 @@ const goHome = () => {
                 @click="loginMethod = 'wechat'"
                 class="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200"
                 :class="loginMethod === 'wechat' ? 'bg-[#09BB07]/20 text-[#09BB07] ring-2 ring-[#09BB07]/50' : 'bg-[#09BB07]/10 text-[#09BB07] hover:scale-110 hover:bg-[#09BB07]/20'"
-                :title="t('login.wechatLogin')"
+                :title="mode === 'register' ? t('register.wechatRegister') : t('login.wechatLogin')"
               >
                 <svg class="h-5 w-5" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="11368">
                   <path d="M683.058 364.695c11 0 22 1.016 32.943 1.976C686.564 230.064 538.896 128 370.681 128c-188.104 0.66-342.237 127.793-342.237 289.226 0 93.068 51.379 169.827 136.725 229.256L130.72 748.43l119.796-59.368c42.918 8.395 77.37 16.79 119.742 16.79 11 0 21.46-0.48 31.914-1.442a259.168 259.168 0 0 1-10.455-71.358c0.485-148.002 128.744-268.297 291.403-268.297l-0.06-0.06z m-184.113-91.992c25.99 0 42.913 16.79 42.913 42.575 0 25.188-16.923 42.579-42.913 42.579-25.45 0-51.38-16.85-51.38-42.58 0-25.784 25.93-42.574 51.38-42.574z m-239.544 85.154c-25.384 0-51.374-16.85-51.374-42.58 0-25.784 25.99-42.574 51.374-42.574 25.45 0 42.918 16.79 42.918 42.575 0 25.188-16.924 42.579-42.918 42.579z m736.155 271.655c0-135.647-136.725-246.527-290.983-246.527-162.655 0-290.918 110.88-290.918 246.527 0 136.128 128.263 246.587 290.918 246.587 33.972 0 68.423-8.395 102.818-16.85l93.809 50.973-25.93-84.677c68.907-51.93 120.286-119.815 120.286-196.033z m-385.275-42.58c-16.923 0-34.452-16.79-34.452-34.179 0-16.79 17.529-34.18 34.452-34.18 25.99 0 42.918 16.85 42.918 34.18 0 17.39-16.928 34.18-42.918 34.18z m188.165 0c-16.984 0-33.972-16.79-33.972-34.179 0-16.79 16.927-34.18 33.972-34.18 25.93 0 42.913 16.85 42.913 34.18 0 17.39-16.983 34.18-42.913 34.18z" fill="#09BB07" p-id="11369"></path>
@@ -408,7 +656,7 @@ const goHome = () => {
                 @click="loginMethod = 'qq'"
                 class="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200"
                 :class="loginMethod === 'qq' ? 'bg-[#FAAD08]/20 text-[#FAAD08] ring-2 ring-[#FAAD08]/50' : 'bg-[#FAAD08]/10 text-[#FAAD08] hover:scale-110 hover:bg-[#FAAD08]/20'"
-                :title="t('login.qqLogin')"
+                :title="mode === 'register' ? t('register.qqRegister') : t('login.qqLogin')"
               >
                 <svg class="h-5 w-5" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="26013">
                   <path d="M511.09761 957.257c-80.159 0-153.737-25.019-201.11-62.386-24.057 6.702-54.831 17.489-74.252 30.864-16.617 11.439-14.546 23.106-11.55 27.816 13.15 20.689 225.583 13.211 286.912 6.767v-3.061z" fill="#FAAD08" p-id="26014"></path>
@@ -426,7 +674,10 @@ const goHome = () => {
             </div>
 
             <div class="mb-3 text-sm font-medium text-[var(--color-text-100)]">
-              {{ loginMethod === 'wechat' ? t('login.wechatLogin') : t('login.qqLogin') }}
+              {{ loginMethod === 'wechat'
+                ? (mode === 'register' ? t('register.wechatRegister') : t('login.wechatLogin'))
+                : (mode === 'register' ? t('register.qqRegister') : t('login.qqLogin'))
+              }}
             </div>
             <!-- 二维码占位区域 -->
             <div class="mx-auto mb-3 flex h-36 w-36 items-center justify-center rounded-lg border-2 border-dashed border-[var(--color-text-200)]/30 bg-[var(--color-bg-100)]/30">
@@ -438,14 +689,22 @@ const goHome = () => {
               </div>
             </div>
             <p class="text-xs text-[var(--color-text-200)]">
-              {{ t('login.qrCodeTip') }}
+              {{ mode === 'register' ? t('register.qrCodeTip') : t('login.qrCodeTip') }}
             </p>
             <!-- 返回按钮 -->
             <button
+              v-if="mode === 'login'"
               @click="switchToVerification"
               class="mt-3 text-xs text-[var(--color-primary-100)] transition-colors hover:text-[var(--color-primary-200)]"
             >
               {{ t('login.backToCodeLogin') }}
+            </button>
+            <button
+              v-else
+              @click="loginMethod = 'phone'"
+              class="mt-3 text-xs text-[var(--color-primary-100)] transition-colors hover:text-[var(--color-primary-200)]"
+            >
+              {{ t('register.backToVerify') }}
             </button>
           </div>
         </div>

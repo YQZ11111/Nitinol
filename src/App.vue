@@ -16,7 +16,17 @@ interface Star {
 
 const stars = ref<Star[]>([])
 const starIdCounter = ref(0)
-const MAX_STARS = 40
+
+// 每 60000 平方像素一颗星星的密度
+const STAR_DENSITY = 1 / 60000
+
+// 计算当前应该有多少颗星星
+const calculateStarCount = () => {
+  const width = window.innerWidth
+  const height = window.innerHeight
+  const area = width * height
+  return Math.max(10, Math.floor(area * STAR_DENSITY))
+}
 
 // 生成随机星星
 const generateStar = (baseTime: number = Date.now()): Star => {
@@ -36,9 +46,28 @@ const generateStar = (baseTime: number = Date.now()): Star => {
 // 初始化星星
 const initStars = () => {
   const baseTime = Date.now()
-  for (let i = 0; i < MAX_STARS; i++) {
+  const starCount = calculateStarCount()
+  stars.value = [] // 清空现有星星
+  for (let i = 0; i < starCount; i++) {
     // 让星星的初始出现时间分散在0-20秒内
     stars.value.push(generateStar(baseTime + Math.random() * 5000))
+  }
+}
+
+// 窗口大小改变时重新计算星星数量
+const handleResize = () => {
+  const newCount = calculateStarCount()
+  const currentCount = stars.value.length
+
+  if (newCount > currentCount) {
+    // 需要添加更多星星
+    const baseTime = Date.now()
+    for (let i = currentCount; i < newCount; i++) {
+      stars.value.push(generateStar(baseTime + Math.random() * 5000))
+    }
+  } else if (newCount < currentCount) {
+    // 需要减少星星数量
+    stars.value = stars.value.slice(0, newCount)
   }
 }
 
@@ -129,17 +158,22 @@ const getStarStyle = (star: Star) => {
 onMounted(() => {
   initStars()
   animate()
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
   if (animationId) {
     cancelAnimationFrame(animationId)
   }
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
 <template>
   <div class="app-background">
+    <!-- 双线波纹背景 -->
+    <DoubleWave />
+
     <!-- 闪烁星星背景 -->
     <div class="stars-container">
       <i
