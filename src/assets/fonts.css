@@ -1,0 +1,125 @@
+/* ============================================
+   字体配置
+   - Frizon: 英文大标题
+   - HarmonyOS Sans SC: 中文
+   - Qingkong (Aozora Mincho): 普通英文和日语
+   ============================================ */
+
+/* Frizon - 英文大标题 */
+@font-face {
+  font-family: 'Frizon';
+  src: url('/fonts/frizon/Frizon-2.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* HarmonyOS Sans SC - 中文 */
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/harmonyos/sc/HarmonyOS_Sans_SC_Thin.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/harmonyos/sc/HarmonyOS_Sans_SC_Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/harmonyos/sc/HarmonyOS_Sans_SC_Regular.ttf')
+    format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/harmonyos/sc/HarmonyOS_Sans_SC_Medium.ttf')
+    format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/harmonyos/sc/HarmonyOS_Sans_SC_Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/harmonyos/sc/HarmonyOS_Sans_SC_Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Qingkong (Aozora Mincho) - 日语和普通英文 */
+@font-face {
+  font-family: 'Qingkong';
+  src: url('/fonts/Qingkong/AozoraMinchoRegular-2.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Qingkong';
+  src: url('/fonts/Qingkong/AozoraMinchoMedium-2.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Qingkong';
+  src: url('/fonts/Qingkong/AozoraMinchoHeavy-2.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================
+   字体工具类
+   ============================================ */
+
+/* 英文大标题 - Frizon */
+.font-heading-en {
+  font-family: 'Frizon', sans-serif;
+}
+
+/* 中文 - HarmonyOS */
+.font-chinese {
+  font-family:
+    'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* 日语和普通英文 - Qingkong */
+.font-japanese,
+.font-body-en {
+  font-family: 'Qingkong', 'Noto Serif JP', 'Yu Mincho', serif;
+}
+
+/* ============================================
+   全局字体回退策略
+   ============================================ */
+
+/* 基础字体栈 */
+:root {
+  --font-heading-en: 'Frizon', sans-serif;
+  --font-chinese:
+    'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-japanese: 'Qingkong', 'Noto Serif JP', 'Yu Mincho', serif;
+  --font-body-en: 'Qingkong', 'Georgia', 'Times New Roman', serif;
+}

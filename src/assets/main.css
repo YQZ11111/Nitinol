@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+@import '../../public/ICON/iconfont.css';
+@plugin 'daisyui';
+
+/* ============================================
+   Tailwind CSS 自定义配置
+   ============================================ */
+
+@theme {
+  /* 自定义字体 */
+  --font-heading-en: 'Frizon', sans-serif;
+  --font-chinese:
+    'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-japanese: 'Qingkong', 'Noto Serif JP', 'Yu Mincho', serif;
+  --font-body-en: 'Qingkong', 'Georgia', 'Times New Roman', serif;
+  --font-icon: 'iconfont', sans-serif;
+
+  /* 浅色模式颜色 */
+  --color-primary-100: #ff6b6b;
+  --color-primary-200: #e66364;
+  --color-primary-300: #8f001a;
+  --color-accent-100: #00ffff;
+  --color-accent-200: #00999b;
+  --color-text-100: #0f0f0f;
+  --color-text-200: #353535;
+  --color-bg-100: #edf2f4;
+  --color-bg-200: #d9dee4;
+  --color-bg-300: #bfc7d1;
+}
+
+/* ============================================
+   深色模式颜色变量
+   ============================================ */
+
+.dark {
+  --color-primary-100: #ff6b6b;
+  --color-primary-200: #dd4d51;
+  --color-primary-300: #8f001a;
+  --color-accent-100: #00ffff;
+  --color-accent-200: #00999b;
+  --color-text-100: #ffffff;
+  --color-text-200: #e0e0e0;
+  --color-bg-100: #0f0f0f;
+  --color-bg-200: #1f1f1f;
+  --color-bg-300: #353535;
+}
+
+/* ============================================
+   全局样式
+   ============================================ */
+
+/* 默认字体设置 */
+body {
+  font-family: var(--font-chinese);
+  background-color: var(--color-bg-100);
+  color: var(--color-text-100);
+}
+
+/* 英文内容使用Qingkong字体 */
+body:lang(en) {
+  font-family: var(--font-body-en);
+}
+
+/* 日语内容使用Qingkong字体 */
+body:lang(ja) {
+  font-family: var(--font-japanese);
+}

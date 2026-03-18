@@ -1,0 +1,344 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useLocaleStore } from '@/stores/locale'
+import { useI18n } from '@/composables/useI18n'
+
+const router = useRouter()
+const route = useRoute()
+const localeStore = useLocaleStore()
+const { t } = useI18n()
+
+// 语言下拉菜单显示状态
+const showLangDropdown = ref(false)
+
+// 切换语言
+const switchLanguage = (lang: 'zh' | 'en') => {
+  localeStore.setLocale(lang)
+  showLangDropdown.value = false
+}
+
+// 品牌名称
+const brandName = computed(() => {
+  return localeStore.isZh ? t('app.name') : t('app.nameEn')
+})
+
+// 是否使用 Frizon 字体（非中文时）
+const useFrizonFont = computed(() => {
+  return !localeStore.isZh
+})
+
+// 深色/浅色模式
+const isDarkMode = ref(false)
+
+// 切换主题
+const toggleTheme = () => {
+  isDarkMode.value = !isDarkMode.value
+  if (isDarkMode.value) {
+    document.documentElement.classList.add('dark')
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+}
+
+// 导航链接
+const navLinks = computed(() => [
+  { path: '/', label: t('nav.home') },
+  { path: '/appointment', label: t('nav.appointment') },
+  { path: '/ai', label: t('nav.ai') },
+  { path: '/about', label: t('nav.about') },
+])
+
+// 用户登录状态（示例）
+const isLoggedIn = ref(false)
+const user = ref({
+  nickname: '用户昵称',
+  avatar: '',
+})
+
+// 跳转到登录页
+const goToLogin = () => {
+  router.push('/login')
+}
+
+// 跳转到个人中心
+const goToProfile = () => {
+  router.push('/profile')
+}
+
+// 判断当前路由
+const isActive = (path: string) => {
+  return route.path === path
+}
+</script>
+
+<template>
+  <header
+    class="fixed top-0 left-0 right-0 z-50 h-16 backdrop-blur-xl bg-white/70 dark:bg-black/60 border-b border-white/20 dark:border-white/10"
+    style="box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1)"
+  >
+    <nav class="h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <!-- 左侧：Logo、语言切换、主题切换 -->
+      <div class="flex items-center gap-4">
+        <!-- Logo -->
+        <RouterLink to="/" class="flex items-center gap-2 group">
+          <span
+            class="text-xl font-bold tracking-wide transition-all duration-300"
+            :class="[
+              useFrizonFont ? 'font-heading-en' : 'font-chinese',
+              'text-[var(--color-primary-100)] group-hover:text-[var(--color-primary-200)]'
+            ]"
+          >
+            {{ brandName }}
+          </span>
+        </RouterLink>
+
+        <!-- 语言切换下拉菜单 -->
+        <div class="relative">
+          <button
+            @click="showLangDropdown = !showLangDropdown"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+            :class="'text-[var(--color-text-100)]'"
+          >
+            <span>{{ localeStore.currentFlag }}</span>
+            <span class="hidden sm:inline">{{ localeStore.currentLabel }}</span>
+            <svg
+              class="w-4 h-4 transition-transform duration-200"
+              :class="{ 'rotate-180': showLangDropdown }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- 语言下拉菜单 -->
+          <Transition
+            enter-active-class="transition-all duration-200 ease-out"
+            enter-from-class="opacity-0 scale-95 -translate-y-2"
+            enter-to-class="opacity-100 scale-100 translate-y-0"
+            leave-active-class="transition-all duration-150 ease-in"
+            leave-from-class="opacity-100 scale-100 translate-y-0"
+            leave-to-class="opacity-0 scale-95 -translate-y-2"
+          >
+            <div
+              v-if="showLangDropdown"
+              class="lang-dropdown absolute top-full left-0 mt-2 w-36 rounded-xl overflow-hidden backdrop-blur-xl border shadow-2xl"
+            >
+              <button
+                v-for="lang in localeStore.locales"
+                :key="lang.code"
+                @click="switchLanguage(lang.code)"
+                class="lang-option w-full flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-200 relative z-10"
+                :class="[
+                  localeStore.currentLocale === lang.code
+                    ? 'lang-option-active font-medium'
+                    : ''
+                ]"
+              >
+                <span>{{ lang.flag }}</span>
+                <span>{{ lang.label }}</span>
+              </button>
+            </div>
+          </Transition>
+        </div>
+
+        <!-- 主题切换按钮 - 使用图标字体 -->
+        <button
+          @click="toggleTheme"
+          class="p-2 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+          :class="'text-[var(--color-text-100)]'"
+          :title="isDarkMode ? '切换到浅色模式' : '切换到深色模式'"
+        >
+          <!-- 浅色模式图标 -->
+          <i 
+            v-if="isDarkMode"
+            class="iconfont OK-qiehuan-qiansemoshi text-xl"
+          ></i>
+          <!-- 深色模式图标 -->
+          <i 
+            v-else
+            class="iconfont OK-shensemoshi text-xl"
+          ></i>
+        </button>
+      </div>
+
+      <!-- 右侧：导航链接和用户区域 -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <!-- 导航链接 -->
+        <div class="hidden md:flex items-center gap-1">
+          <RouterLink
+            v-for="link in navLinks"
+            :key="link.path"
+            :to="link.path"
+            class="px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 relative group"
+            :class="[
+              isActive(link.path)
+                ? 'text-[var(--color-primary-100)]'
+                : 'text-[var(--color-text-200)] hover:text-[var(--color-text-100)]'
+            ]"
+          >
+            {{ link.label }}
+            <!-- 下划线动画 -->
+            <span
+              class="absolute bottom-1 left-3 right-3 h-0.5 rounded-full transition-all duration-300"
+              :class="[
+                isActive(link.path)
+                  ? 'bg-[var(--color-primary-100)] scale-x-100'
+                  : 'bg-[var(--color-primary-100)] scale-x-0 group-hover:scale-x-100'
+              ]"
+            />
+          </RouterLink>
+        </div>
+
+        <!-- 分隔线 -->
+        <div class="hidden md:block w-px h-6 bg-[var(--color-text-200)]/20 mx-2" />
+
+        <!-- 用户区域 -->
+        <div class="flex items-center">
+          <!-- 已登录状态 -->
+          <button
+            v-if="isLoggedIn"
+            @click="goToProfile"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] flex items-center justify-center text-white text-sm font-medium"
+            >
+              {{ user.avatar ? '' : user.nickname.charAt(0) }}
+            </div>
+            <span class="hidden sm:inline text-sm font-medium text-[var(--color-text-100)]">
+              {{ user.nickname }}
+            </span>
+          </button>
+
+          <!-- 未登录状态 -->
+          <button
+            v-else
+            @click="goToLogin"
+            class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 bg-[var(--color-primary-100)] text-white hover:bg-[var(--color-primary-200)] hover:shadow-lg hover:shadow-[var(--color-primary-100)]/30"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span>{{ t('nav.login') }}</span>
+          </button>
+        </div>
+
+        <!-- 移动端菜单按钮 -->
+        <button
+          class="md:hidden p-2 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+          :class="'text-[var(--color-text-100)]'"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 占位元素，防止内容被固定导航栏遮挡 -->
+  <div class="h-16" />
+</template>
+
+<style scoped>
+/* 云母效果增强 */
+header {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+}
+
+.dark header {
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+}
+
+/* 确保下拉菜单在点击外部时关闭 */
+header {
+  isolation: isolate;
+}
+
+/* 语言下拉菜单样式 - 浅色模式 */
+.lang-dropdown {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(200, 200, 200, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* 语言下拉菜单样式 - 深色模式 */
+.dark .lang-dropdown {
+  background: rgba(30, 30, 35, 0.95);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* 下拉选项样式 - 浅色模式 */
+.lang-option {
+  color: #374151;
+  background: transparent;
+}
+
+.lang-option:hover {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+  transform: translateX(2px);
+}
+
+.lang-option-active {
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.08);
+}
+
+/* 下拉选项样式 - 深色模式 */
+.dark .lang-option {
+  color: #e5e7eb;
+}
+
+.dark .lang-option:hover {
+  background: rgba(96, 165, 250, 0.2);
+  color: #60a5fa;
+  transform: translateX(2px);
+}
+
+.dark .lang-option-active {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.12);
+}
+
+/* 下拉选项hover时的微动效果 */
+.lang-option {
+  position: relative;
+  overflow: hidden;
+}
+
+.lang-option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--color-primary-100), var(--color-primary-300));
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+  border-radius: 0 2px 2px 0;
+}
+
+.lang-option:hover::before {
+  transform: scaleY(1);
+}
+
+.lang-option-active::before {
+  transform: scaleY(1);
+}
+</style>
