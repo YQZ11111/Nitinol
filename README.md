@@ -52,6 +52,7 @@
 ### 环境要求 | Requirements
 
 - **Node.js**: ^20.19.0 || >=22.12.0
+- **pnpm**: >=8.0.0
 
 ### 安装 | Installation
 
@@ -61,25 +62,25 @@ git clone <repository-url>
 cd Nitinol
 
 # 安装依赖 | Install dependencies
-npm install
+pnpm install
 
 # 启动开发服务器 | Start dev server
-npm run dev
+pnpm dev
 
 # 构建生产版本 | Build for production
-npm run build
+pnpm build
 ```
 
 ### 开发命令 | Scripts
 
 | 命令 | 说明 | Description |
 |------|------|-------------|
-| `npm run dev` | 启动开发服务器 | Start development server |
-| `npm run build` | 构建生产版本 | Build for production |
-| `npm run preview` | 预览生产构建 | Preview production build |
-| `npm run lint` | 运行代码检查 | Run linting |
-| `npm run format` | 格式化代码 | Format code |
-| `npm run type-check` | 类型检查 | Type checking |
+| `pnpm dev` | 启动开发服务器 | Start development server |
+| `pnpm build` | 构建生产版本 | Build for production |
+| `pnpm preview` | 预览生产构建 | Preview production build |
+| `pnpm lint` | 运行代码检查 | Run linting |
+| `pnpm format` | 格式化代码 | Format code |
+| `pnpm type-check` | 类型检查 | Type checking |
 
 ---
 
