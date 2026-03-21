@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useLocaleStore } from '@/stores/locale'
 import { useI18n } from '@/composables/useI18n'
+import NiAvatar from './NiAvatar.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -23,12 +24,7 @@ const switchLanguage = (lang: 'zh' | 'en') => {
 
 // 品牌名称
 const brandName = computed(() => {
-  return localeStore.isZh ? t('app.name') : t('app.nameEn')
-})
-
-// 是否使用 Frizon 字体（非中文时）
-const useFrizonFont = computed(() => {
-  return !localeStore.isZh
+  return localeStore.isZh ? '涅缇诺' : 'Nitinol'
 })
 
 // 深色/浅色模式
@@ -52,12 +48,51 @@ const navLinks = computed(() => [
   { path: '/about', label: t('nav.about') },
 ])
 
-// 用户登录状态（示例）
+// 用户登录状态
 const isLoggedIn = ref(false)
 const user = ref({
-  nickname: '用户昵称',
+  nickname: '涅缇诺用户',
   avatar: '',
 })
+
+// 检查登录状态
+const checkLoginStatus = () => {
+  const loggedIn = localStorage.getItem('isLoggedIn')
+  const userData = localStorage.getItem('userData')
+  if (loggedIn === 'true') {
+    isLoggedIn.value = true
+    if (userData) {
+      try {
+        const parsed = JSON.parse(userData)
+        user.value = { ...user.value, ...parsed }
+      } catch {
+        console.error('Failed to parse user data')
+      }
+    }
+  } else {
+    isLoggedIn.value = false
+    user.value = {
+      nickname: '涅缇诺用户',
+      avatar: '',
+    }
+  }
+}
+
+// 页面加载时检查登录状态
+onMounted(() => {
+  checkLoginStatus()
+
+  // 监听storage变化（用于跨标签页同步登录状态）
+  window.addEventListener('storage', checkLoginStatus)
+})
+
+// 监听路由变化，每次路由切换时检查登录状态
+watch(
+  () => route.path,
+  () => {
+    checkLoginStatus()
+  },
+)
 
 // 跳转到登录页
 const goToLogin = () => {
@@ -85,20 +120,27 @@ const navigateTo = (path: string) => {
 
 <template>
   <header
-    class="fixed top-0 left-0 right-0 z-50 h-16 backdrop-blur-xl bg-white/70 dark:bg-black/60 border-b border-white/20 dark:border-white/10"
+    class="fixed top-0 right-0 left-0 z-[60] h-16 border-b border-white/20 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-black/60"
     style="box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1)"
   >
-    <nav class="h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <nav
+      class="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+    >
       <!-- 左侧：Logo、语言切换、主题切换 -->
       <div class="flex items-center gap-4">
         <!-- Logo -->
-        <RouterLink to="/" class="flex items-center gap-2 group">
+        <RouterLink to="/" class="group flex items-center gap-2">
+          <NiAvatar size="md" rounded="lg" />
+          <!-- 中文用 font-chinese，英文 Nitinol 用 font-heading-en (Frizon) -->
           <span
-            class="text-xl font-bold tracking-wide transition-all duration-300"
-            :class="[
-              useFrizonFont ? 'font-heading-en' : 'font-chinese',
-              'text-[var(--color-primary-100)] group-hover:text-[var(--color-primary-200)]'
-            ]"
+            v-if="localeStore.isZh"
+            class="font-chinese text-xl font-bold tracking-wide text-[var(--color-primary-100)] transition-all duration-300 group-hover:text-[var(--color-primary-200)]"
+          >
+            {{ brandName }}
+          </span>
+          <span
+            v-else
+            class="font-heading-en text-xl font-bold tracking-wide text-[var(--color-primary-100)] transition-all duration-300 group-hover:text-[var(--color-primary-200)]"
           >
             {{ brandName }}
           </span>
@@ -108,19 +150,24 @@ const navigateTo = (path: string) => {
         <div class="relative">
           <button
             @click="showLangDropdown = !showLangDropdown"
-            class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+            class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
             :class="'text-[var(--color-text-100)]'"
           >
             <span>{{ localeStore.currentFlag }}</span>
             <span class="hidden sm:inline">{{ localeStore.currentLabel }}</span>
             <svg
-              class="w-4 h-4 transition-transform duration-200"
+              class="h-4 w-4 transition-transform duration-200"
               :class="{ 'rotate-180': showLangDropdown }"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
 
@@ -135,17 +182,17 @@ const navigateTo = (path: string) => {
           >
             <div
               v-if="showLangDropdown"
-              class="lang-dropdown absolute top-full left-0 mt-2 w-36 rounded-xl overflow-hidden backdrop-blur-xl border shadow-2xl"
+              class="lang-dropdown absolute top-full left-0 mt-2 w-36 overflow-hidden rounded-xl border shadow-2xl backdrop-blur-xl"
             >
               <button
                 v-for="lang in localeStore.locales"
                 :key="lang.code"
                 @click="switchLanguage(lang.code)"
-                class="lang-option w-full flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-200 relative z-10"
+                class="lang-option relative z-10 flex w-full items-center gap-2 px-4 py-2.5 text-sm transition-all duration-200"
                 :class="[
                   localeStore.currentLocale === lang.code
                     ? 'lang-option-active font-medium'
-                    : ''
+                    : '',
                 ]"
               >
                 <span>{{ lang.flag }}</span>
@@ -158,7 +205,7 @@ const navigateTo = (path: string) => {
         <!-- 主题切换按钮 - 使用图标字体 -->
         <button
           @click="toggleTheme"
-          class="p-2 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+          class="rounded-lg p-2 transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
           :class="'text-[var(--color-text-100)]'"
           :title="isDarkMode ? '切换到浅色模式' : '切换到深色模式'"
         >
@@ -168,59 +215,60 @@ const navigateTo = (path: string) => {
             class="iconfont OK-qiehuan-qiansemoshi text-xl"
           ></i>
           <!-- 深色模式图标 -->
-          <i
-            v-else
-            class="iconfont OK-shensemoshi text-xl"
-          ></i>
+          <i v-else class="iconfont OK-shensemoshi text-xl"></i>
         </button>
       </div>
 
       <!-- 右侧：导航链接和用户区域 -->
       <div class="flex items-center gap-1 sm:gap-2">
         <!-- 导航链接 - 桌面端显示 -->
-        <div class="hidden md:flex items-center gap-1">
+        <div class="hidden items-center gap-1 md:flex">
           <RouterLink
             v-for="link in navLinks"
             :key="link.path"
             :to="link.path"
-            class="px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 relative group"
+            class="group relative rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200"
             :class="[
               isActive(link.path)
                 ? 'text-[var(--color-primary-100)]'
-                : 'text-[var(--color-text-200)] hover:text-[var(--color-text-100)]'
+                : 'text-[var(--color-text-200)] hover:text-[var(--color-text-100)]',
             ]"
           >
             {{ link.label }}
             <!-- 下划线动画 -->
             <span
-              class="absolute bottom-1 left-3 right-3 h-0.5 rounded-full transition-all duration-300"
+              class="absolute right-3 bottom-1 left-3 h-0.5 rounded-full transition-all duration-300"
               :class="[
                 isActive(link.path)
-                  ? 'bg-[var(--color-primary-100)] scale-x-100'
-                  : 'bg-[var(--color-primary-100)] scale-x-0 group-hover:scale-x-100'
+                  ? 'scale-x-100 bg-[var(--color-primary-100)]'
+                  : 'scale-x-0 bg-[var(--color-primary-100)] group-hover:scale-x-100',
               ]"
             />
           </RouterLink>
         </div>
 
         <!-- 分隔线 - 桌面端显示 -->
-        <div class="hidden md:block w-px h-6 bg-[var(--color-text-200)]/20 mx-2" />
+        <div
+          class="mx-2 hidden h-6 w-px bg-[var(--color-text-200)]/20 md:block"
+        />
 
         <!-- 用户区域 - 桌面端显示 -->
-        <div class="hidden md:flex items-center">
+        <div class="hidden items-center md:flex">
           <!-- 已登录状态 -->
           <button
             v-if="isLoggedIn"
             @click="goToProfile"
-            class="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+            class="flex items-center gap-2 rounded-lg px-3 py-1.5 transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
           >
             <div
-              class="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] flex items-center justify-center text-white text-sm font-medium"
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] text-sm font-medium text-white"
             >
               {{ user.avatar ? '' : user.nickname.charAt(0) }}
             </div>
-            <span class="hidden sm:inline text-sm font-medium text-[var(--color-text-100)]">
-              {{ user.nickname }}
+            <span
+              class="hidden text-sm font-medium text-[var(--color-text-100)] sm:inline"
+            >
+              {{ t('nav.my') }}
             </span>
           </button>
 
@@ -228,10 +276,20 @@ const navigateTo = (path: string) => {
           <button
             v-else
             @click="goToLogin"
-            class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 bg-[var(--color-primary-100)] text-white hover:bg-[var(--color-primary-200)] hover:shadow-lg hover:shadow-[var(--color-primary-100)]/30"
+            class="flex items-center gap-1.5 rounded-lg bg-[var(--color-primary-100)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[var(--color-primary-200)] hover:shadow-[var(--color-primary-100)]/30 hover:shadow-lg"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+              />
             </svg>
             <span>{{ t('nav.login') }}</span>
           </button>
@@ -241,10 +299,20 @@ const navigateTo = (path: string) => {
         <button
           v-if="!isLoggedIn"
           @click="goToLogin"
-          class="md:hidden flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 bg-[var(--color-primary-100)] text-white hover:bg-[var(--color-primary-200)] hover:shadow-lg hover:shadow-[var(--color-primary-100)]/30"
+          class="flex items-center gap-1.5 rounded-lg bg-[var(--color-primary-100)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[var(--color-primary-200)] hover:shadow-[var(--color-primary-100)]/30 hover:shadow-lg md:hidden"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+          <svg
+            class="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+            />
           </svg>
           <span>{{ t('nav.login') }}</span>
         </button>
@@ -253,10 +321,10 @@ const navigateTo = (path: string) => {
         <button
           v-else
           @click="goToProfile"
-          class="md:hidden flex items-center gap-2 px-2 py-1.5 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+          class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-all duration-200 hover:bg-black/5 md:hidden dark:hover:bg-white/10"
         >
           <div
-            class="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] flex items-center justify-center text-white text-sm font-medium"
+            class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] text-sm font-medium text-white"
           >
             {{ user.avatar ? '' : user.nickname.charAt(0) }}
           </div>
@@ -266,7 +334,7 @@ const navigateTo = (path: string) => {
         <div class="relative md:hidden">
           <button
             @click="showMobileMenu = !showMobileMenu"
-            class="p-2 rounded-lg transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
+            class="rounded-lg p-2 transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/10"
             :class="'text-[var(--color-text-100)]'"
           >
             <i class="iconfont OK-caidan text-xl"></i>
@@ -283,7 +351,7 @@ const navigateTo = (path: string) => {
           >
             <div
               v-if="showMobileMenu"
-              class="mobile-dropdown absolute top-full right-0 mt-2 w-48 rounded-xl overflow-hidden backdrop-blur-xl border shadow-2xl"
+              class="mobile-dropdown absolute top-full right-0 mt-2 w-48 overflow-hidden rounded-xl border shadow-2xl backdrop-blur-xl"
             >
               <!-- 导航链接 -->
               <div class="py-2">
@@ -291,11 +359,11 @@ const navigateTo = (path: string) => {
                   v-for="link in navLinks"
                   :key="link.path"
                   @click="navigateTo(link.path)"
-                  class="mobile-menu-item w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-200"
+                  class="mobile-menu-item flex w-full items-center gap-3 px-4 py-2.5 text-sm transition-all duration-200"
                   :class="[
                     isActive(link.path)
                       ? 'mobile-menu-item-active font-medium text-[var(--color-primary-100)]'
-                      : 'text-[var(--color-text-100)]'
+                      : 'text-[var(--color-text-100)]',
                   ]"
                 >
                   <span>{{ link.label }}</span>
@@ -303,7 +371,7 @@ const navigateTo = (path: string) => {
               </div>
 
               <!-- 分隔线 -->
-              <div class="mobile-divider h-px mx-4" />
+              <div class="mobile-divider mx-4 h-px" />
 
               <!-- 用户区域 -->
               <div class="py-2">
@@ -311,24 +379,34 @@ const navigateTo = (path: string) => {
                 <button
                   v-if="isLoggedIn"
                   @click="goToProfile"
-                  class="mobile-menu-item w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-200 text-[var(--color-text-100)]"
+                  class="mobile-menu-item flex w-full items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-text-100)] transition-all duration-200"
                 >
                   <div
-                    class="w-6 h-6 rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] flex items-center justify-center text-white text-xs font-medium"
+                    class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-primary-100)] to-[var(--color-primary-300)] text-xs font-medium text-white"
                   >
                     {{ user.avatar ? '' : user.nickname.charAt(0) }}
                   </div>
-                  <span>{{ user.nickname }}</span>
+                  <span>{{ t('nav.my') }}</span>
                 </button>
 
                 <!-- 未登录状态 -->
                 <button
                   v-else
                   @click="goToLogin"
-                  class="mobile-menu-item w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-200 text-[var(--color-primary-100)] font-medium"
+                  class="mobile-menu-item flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-[var(--color-primary-100)] transition-all duration-200"
                 >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                  <svg
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+                    />
                   </svg>
                   <span>{{ t('nav.login') }}</span>
                 </button>
@@ -373,14 +451,18 @@ header {
 .lang-dropdown {
   background: rgba(255, 255, 255, 0.95);
   border-color: rgba(200, 200, 200, 0.5);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 /* 语言下拉菜单样式 - 深色模式 */
 .dark .lang-dropdown {
   background: rgba(30, 30, 35, 0.95);
   border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* 下拉选项样式 - 浅色模式 */
@@ -429,7 +511,11 @@ header {
   top: 0;
   bottom: 0;
   width: 3px;
-  background: linear-gradient(to bottom, var(--color-primary-100), var(--color-primary-300));
+  background: linear-gradient(
+    to bottom,
+    var(--color-primary-100),
+    var(--color-primary-300)
+  );
   transform: scaleY(0);
   transition: transform 0.2s ease;
   border-radius: 0 2px 2px 0;
@@ -447,14 +533,18 @@ header {
 .mobile-dropdown {
   background: rgba(255, 255, 255, 0.95);
   border-color: rgba(200, 200, 200, 0.5);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 /* 移动端下拉菜单样式 - 深色模式 */
 .dark .mobile-dropdown {
   background: rgba(30, 30, 35, 0.95);
   border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* 移动端菜单项样式 - 浅色模式 */
@@ -503,7 +593,11 @@ header {
   top: 0;
   bottom: 0;
   width: 3px;
-  background: linear-gradient(to bottom, var(--color-primary-100), var(--color-primary-300));
+  background: linear-gradient(
+    to bottom,
+    var(--color-primary-100),
+    var(--color-primary-300)
+  );
   transform: scaleY(0);
   transition: transform 0.2s ease;
   border-radius: 0 2px 2px 0;

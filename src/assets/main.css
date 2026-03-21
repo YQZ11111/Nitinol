@@ -49,19 +49,67 @@
    全局样式
    ============================================ */
 
-/* 默认字体设置 */
+/* 默认字体设置 - 中文 */
 body {
   font-family: var(--font-chinese);
   background-color: var(--color-bg-100);
   color: var(--color-text-100);
 }
 
-/* 英文内容使用Qingkong字体 */
-body:lang(en) {
+/* 英文模式 - 正文使用Qingkong字体 */
+html[lang='en'] body {
   font-family: var(--font-body-en);
 }
 
+/* 只有 .font-heading-en 类使用 Frizon 字体（仅用于 Nitinol 品牌名） */
+.font-heading-en {
+  font-family: var(--font-heading-en);
+}
+
 /* 日语内容使用Qingkong字体 */
-body:lang(ja) {
+html[lang='ja'] body {
   font-family: var(--font-japanese);
+}
+
+/* ============================================
+   禁止选择和复制
+   ============================================ */
+
+/* 全局禁止选择（可选） */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* 允许选择的区域 - 输入框、文本域、可编辑内容 */
+input,
+textarea,
+[contenteditable='true'],
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+}
+
+/* 禁止复制 */
+.no-copy {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* 图片禁止拖动 */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  pointer-events: none;
+}
+
+/* 允许拖动的图片 */
+img.draggable {
+  -webkit-user-drag: auto;
+  user-drag: auto;
+  pointer-events: auto;
 }

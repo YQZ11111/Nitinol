@@ -10,12 +10,14 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "run-s lint:*",
-    "lint:oxlint": "oxlint . --fix",
+    "lint:oxlint": "oxlint . --fix --ignore-pattern public/ICON/iconfont.js",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "echarts": "^6.0.0",
     "pinia": "^3.0.4",
+    "swiper": "^12.1.2",
     "vue": "^3.5.29",
     "vue-router": "^5.0.3"
   },

@@ -28,12 +28,12 @@ export const useLocaleStore = defineStore('locale', () => {
 
   // 获取当前语言的标签
   const currentLabel = computed(() => {
-    return locales.find(l => l.code === currentLocale.value)?.label || '中文'
+    return locales.find((l) => l.code === currentLocale.value)?.label || '中文'
   })
 
   // 获取当前语言的国旗
   const currentFlag = computed(() => {
-    return locales.find(l => l.code === currentLocale.value)?.flag || '🇨🇳'
+    return locales.find((l) => l.code === currentLocale.value)?.flag || '🇨🇳'
   })
 
   return {

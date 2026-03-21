@@ -19,7 +19,7 @@ export function useI18n() {
   // 翻译函数
   const translate = (key: string, params?: Record<string, string | number>) => {
     const keys = key.split('.')
-    let value: any = t.value
+    let value: unknown = t.value
 
     for (const k of keys) {
       value = value?.[k]
@@ -38,6 +38,7 @@ export function useI18n() {
   return {
     t: translate,
     locale: computed(() => localeStore.currentLocale),
+    currentLang: computed(() => localeStore.currentLocale),
     setLocale: localeStore.setLocale,
     isZh: computed(() => localeStore.isZh),
     isEn: computed(() => localeStore.isEn),

@@ -300,7 +300,7 @@ onUnmounted(() => {
 .wave-red {
   stroke: var(--color-primary-100);
   filter: drop-shadow(0 0 8px var(--color-primary-100))
-          drop-shadow(0 0 16px var(--color-primary-200));
+    drop-shadow(0 0 16px var(--color-primary-200));
   opacity: 0.8;
 }
 
@@ -308,7 +308,7 @@ onUnmounted(() => {
 .wave-blue {
   stroke: var(--color-accent-100);
   filter: drop-shadow(0 0 8px var(--color-accent-100))
-          drop-shadow(0 0 16px var(--color-accent-200));
+    drop-shadow(0 0 16px var(--color-accent-200));
   opacity: 0.8;
 }
 
@@ -316,13 +316,13 @@ onUnmounted(() => {
 .dark .wave-red {
   opacity: 1;
   filter: drop-shadow(0 0 10px var(--color-primary-100))
-          drop-shadow(0 0 20px var(--color-primary-200))
-          drop-shadow(0 0 30px var(--color-primary-300));
+    drop-shadow(0 0 20px var(--color-primary-200))
+    drop-shadow(0 0 30px var(--color-primary-300));
 }
 
 .dark .wave-blue {
   opacity: 1;
   filter: drop-shadow(0 0 10px var(--color-accent-100))
-          drop-shadow(0 0 20px var(--color-accent-200));
+    drop-shadow(0 0 20px var(--color-accent-200));
 }
 </style>
