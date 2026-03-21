@@ -1,7 +1,7 @@
 # Nitinol 涅缇诺
 
 <p align="center">
-  <img src="./public/images/favicon.png" alt="Nitinol Logo" width="120" />
+  <img src="./public/images/favicon.png" alt="Nitinol Logo" width="980" />
 </p>
 
 <p align="center">
