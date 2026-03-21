@@ -1,7 +1,7 @@
 # Nitinol 涅缇诺
 
 <p align="center">
-  <img src="./public/favicon.svg" alt="Nitinol Logo" width="120" />
+  <img src="./public/images/favicon.png" alt="Nitinol Logo" width="120" />
 </p>
 
 <p align="center">
@@ -73,35 +73,39 @@ pnpm build
 
 ### 开发命令 | Scripts
 
-| 命令 | 说明 | Description |
-|------|------|-------------|
-| `pnpm dev` | 启动开发服务器 | Start development server |
-| `pnpm build` | 构建生产版本 | Build for production |
-| `pnpm preview` | 预览生产构建 | Preview production build |
-| `pnpm lint` | 运行代码检查 | Run linting |
-| `pnpm format` | 格式化代码 | Format code |
-| `pnpm type-check` | 类型检查 | Type checking |
+| 命令              | 说明           | Description              |
+| ----------------- | -------------- | ------------------------ |
+| `pnpm dev`        | 启动开发服务器 | Start development server |
+| `pnpm build`      | 构建生产版本   | Build for production     |
+| `pnpm preview`    | 预览生产构建   | Preview production build |
+| `pnpm lint`       | 运行代码检查   | Run linting              |
+| `pnpm format`     | 格式化代码     | Format code              |
+| `pnpm type-check` | 类型检查       | Type checking            |
 
 ---
 
 ## 🏗️ 技术栈 | Tech Stack
 
 ### 前端框架 | Frontend Framework
+
 - [Vue 3.5+](https://vuejs.org/) - 渐进式 JavaScript 框架
 - [Vue Router 5](https://router.vuejs.org/) - 官方路由管理
 - [Pinia 3](https://pinia.vuejs.org/) - 状态管理
 
 ### 开发工具 | Development Tools
+
 - [TypeScript 5.9+](https://www.typescriptlang.org/) - 类型安全的 JavaScript
 - [Vite 7.3+](https://vitejs.dev/) - 下一代前端构建工具
 - [Tailwind CSS 4.2+](https://tailwindcss.com/) - 实用优先的 CSS 框架
 - [DaisyUI 5](https://daisyui.com/) - Tailwind CSS 组件库
 
 ### UI 组件 | UI Components
+
 - [Swiper 12](https://swiperjs.com/) - 触摸滑块
 - [ECharts 6](https://echarts.apache.org/) - 数据可视化图表
 
 ### 代码质量 | Code Quality
+
 - [ESLint](https://eslint.org/) - 代码检查
 - [Prettier](https://prettier.io/) - 代码格式化
 - [Oxlint](https://oxc-project.github.io/oxlint/) - 高性能 JavaScript 检查器
