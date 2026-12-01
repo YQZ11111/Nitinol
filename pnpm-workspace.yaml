@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# 允许执行安装脚本的依赖（其余一律禁止，降低供应链风险）
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+  vue-demi: true
+onlyBuiltDependencies:
+  - esbuild
+  - better-sqlite3
+  - vue-demi

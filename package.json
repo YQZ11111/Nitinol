@@ -1,0 +1,23 @@
+{
+  "name": "nitinol",
+  "version": "2.0.0",
+  "private": true,
+  "description": "涅缇诺 Nitinol · 医疗智能助理 —— Vue 3 + Hono + SQLite + 智谱 GLM Agent",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.16.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "build": "pnpm -r build",
+    "start": "node apps/server/dist/index.js",
+    "test": "pnpm -r --parallel test",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @nitinol/server db:generate",
+    "db:migrate": "pnpm --filter @nitinol/server db:migrate",
+    "db:seed": "pnpm --filter @nitinol/server db:seed",
+    "agent:smoke": "pnpm --filter @nitinol/server agent:smoke",
+    "check:secrets": "node scripts/check-secrets.mjs"
+  }
+}

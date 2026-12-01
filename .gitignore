@@ -1,0 +1,28 @@
+# 依赖
+node_modules
+.pnpm-store
+.npm-cache
+
+# 构建产物
+dist
+*.tsbuildinfo
+.vite
+coverage
+
+# 机密 —— 永远不要提交（API Key 只允许放在 apps/server/.env）
+.env
+.env.*
+!.env.example
+*.pem
+
+# 本地数据（SQLite、上传文件）
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 其他
+.DS_Store
+*.local
+.zcode/
